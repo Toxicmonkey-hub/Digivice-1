@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digivice Pet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    background: black;
+    color: #39ff14;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .device {
+    width: 340px;
+    border: 2px solid #39ff14;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px #39ff14;
+  }
+
+  .screen {
+    border: 1px solid #39ff14;
+    padding: 10px;
+    min-height: 180px;
+    margin-bottom: 10px;
+  }
+
+  .pet {
+    font-size: 14px;
+    white-space: pre;
+    text-align: center;
+    margin: 10px 0;
+  }
+
+  input {
+    width: 100%;
+    padding: 6px;
+    margin-bottom: 8px;
+    background: black;
+    border: 1px solid #39ff14;
+    color: #39ff14;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 5px;
+    padding: 6px;
+    background: black;
+    border: 1px solid #39ff14;
+    color: #39ff14;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #39ff14;
+    color: black;
+  }
+
+  .stats {
+    font-size: 12px;
+  }
+
+  .log {
+    margin-top: 8px;
+    border-top: 1px dashed #39ff14;
+    padding-top: 5px;
+    min-height: 30px;
+    font-size: 12px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="device">
+
+  <div class="screen">
+    <div>
+      Name your Digimon:
+      <input id="nameInput" placeholder="e.g. Agumon">
+      <button onclick="setName()">Set Name</button>
+    </div>
+
+    <div class="pet" id="pet">
+      ( ^_^ )
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div class="log" id="log">A Digimon is waiting...</div>
+  </div>
+
+  <button onclick="feed()">Feed</button>
+  <button onclick="play()">Play</button>
+  <button onclick="rest()">Rest</button>
+  <button onclick="resetGame()">Reset</button>
+
+</div>
+
+<script>
+let name = "Unknownmon";
+let hunger = 50;
+let happiness = 50;
+let energy = 50;
+
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+function stage() {
+  let avg = (hunger + happiness + energy) / 3;
+  if (avg > 80) return "Champion";
+  if (avg > 50) return "Rookie";
+  return "Baby";
+}
+
+function petFace() {
+  let avg = (hunger + happiness + energy) / 3;
+
+  if (avg > 80) return "( ^o^ )";
+  if (avg > 50) return "( ^_^ )";
+  return "( x_x )";
+}
+
+function update() {
+  document.getElementById("pet").innerText =
+    name + " [" + stage() + "]\n\n" + petFace();
+
+  document.getElementById("stats").innerHTML = `
+    Hunger: ${hunger}<br>
+    Happiness: ${happiness}<br>
+    Energy: ${energy}
+  `;
+}
+
+function log(msg){
+  document.getElementById("log").innerText = msg;
+}
+
+function setName(){
+  let val = document.getElementById("nameInput").value;
+  if(val.trim() !== "") name = val;
+  log("Digimon named: " + name);
+  update();
+}
+
+function feed(){
+  hunger = clamp(hunger + 20);
+  log(name + " was fed.");
+  update();
+}
+
+function play(){
+  happiness = clamp(happiness + 20);
+  energy = clamp(energy - 5);
+  log(name + " is playing!");
+  update();
+}
+
+function rest(){
+  energy = clamp(energy + 25);
+  happiness = clamp(happiness - 5);
+  log(name + " is resting.");
+  update();
+}
+
+function resetGame(){
+  hunger = 50;
+  happiness = 50;
+  energy = 50;
+  name = "Unknownmon";
+  document.getElementById("nameInput").value = "";
+  log("Reset complete.");
+  update();
+}
+
+// auto decay
+setInterval(() => {
+  hunger = clamp(hunger - 2);
+  happiness = clamp(happiness - 1);
+  energy = clamp(energy - 2);
+  update();
+}, 3000);
+
+update();
+</script>
+
+</body>
+</html>
